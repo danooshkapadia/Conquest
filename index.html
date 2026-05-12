@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conquest AI Enablement — A Proposal by Danoosh Kapadia</title>
+<meta name="description" content="A phased AI enablement program for Conquest Flamebar. Prepared for Cindy Stahl by Danoosh Kapadia.">
+
+<style>
+/* ==========================================================================
+   FONTS — System Helvetica + Google Fonts fallback for Century
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap');
+
+/* ==========================================================================
+   TOKENS — DK Consulting brand
+   ========================================================================== */
+:root {
+  --ink-1: #000000;
+  --ink-2: #1A1A1A;
+  --ink-3: #6B6B6B;
+  --ink-4: #9A9A9A;
+
+  --white: #FFFFFF;
+  --khaki-paper: #ECE3D7;
+  --soft-paper: #F5F3EE;
+  --utility-grey: #EAEAEA;
+
+  --red: #CC0000;
+  --khaki: #C5AA88;
+
+  --rule: rgba(0, 0, 0, 0.5);
+  --rule-hair: rgba(0, 0, 0, 0.25);
+  --rule-faint: rgba(0, 0, 0, 0.12);
+
+  --sans: 'Helvetica Neue', 'Helvetica', Arial, sans-serif;
+  --serif: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  --mono: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+/* ==========================================================================
+   RESET + BASE
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--ink-2);
+  background: var(--white);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   LAYOUT PRIMITIVES
+   ========================================================================== */
+.surface { width: 100%; }
+.surface--white { background: var(--white); }
+.surface--khaki { background: var(--khaki-paper); }
+.surface--soft { background: var(--soft-paper); }
+.surface--ink { background: var(--ink-1); color: var(--white); }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.container--wide {
+  max-width: 1320px;
+}
+
+.section {
+  padding: 88px 0;
+  position: relative;
+}
+
+.section--tight { padding: 64px 0; }
+
+/* ==========================================================================
+   TYPOGRAPHY
+   ========================================================================== */
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--khaki);
+}
+.surface--khaki .eyebrow { color: var(--ink-1); }
+.surface--ink .eyebrow { color: var(--khaki); }
+
+.kicker {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--khaki);
+}
+.surface--khaki .kicker { color: var(--ink-1); }
+
+.display {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--ink-1);
+}
+
+.headline {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: clamp(26px, 3.4vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink-1);
+}
+
+.subhead {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+}
+
+.lede {
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.45;
+  color: var(--ink-1);
+  max-width: 720px;
+}
+
+.body-sans {
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.body-serif {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.caption {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+em { font-style: italic; }
+
+/* ==========================================================================
+   SECTION HEAD
+   ========================================================================== */
+.sec-head {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 56px;
+  align-items: start;
+  margin-bottom: 48px;
+}
+
+.sec-head-meta .mono {
+  display: block;
+  color: var(--ink-3);
+  margin-top: 8px;
+}
+
+.sec-head-body .headline { max-width: 820px; }
+.sec-head-body .lede { margin-top: 20px; }
+
+/* ==========================================================================
+   MASTHEAD
+   ========================================================================== */
+.masthead {
+  padding: 56px 0 80px;
+}
+
+.masthead-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink-1);
+  margin-bottom: 64px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.masthead-wordmark {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--ink-1);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.masthead-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+
+.masthead-eyebrow {
+  margin-bottom: 24px;
+}
+
+.masthead-title {
+  max-width: 980px;
+  margin-bottom: 32px;
+}
+
+.masthead-dek {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(18px, 1.8vw, 22px);
+  line-height: 1.4;
+  color: var(--ink-2);
+  max-width: 740px;
+  margin-bottom: 56px;
+}
+
+.byline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.byline-col .kicker { margin-bottom: 8px; display: block; }
+.byline-col .name {
+  font-family: var(--sans);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink-1);
+  margin-bottom: 2px;
+}
+.byline-col .detail {
+  font-family: var(--sans);
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* ==========================================================================
+   SECTION 1 — WHAT I HEARD
+   ========================================================================== */
+.heard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 56px;
+  border-top: 2px solid var(--ink-1);
+  margin-top: 8px;
+}
+
+.heard-item {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 0.5px solid var(--rule);
+  align-items: baseline;
+}
+
+.heard-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--khaki);
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.heard-text {
+  font-family: var(--serif);
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-1);
+}
+
+/* ==========================================================================
+   ACTIVATION CURVE — SVG container
+   ========================================================================== */
+.curve-container {
+  margin-top: 32px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.curve-container svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.curve-caption {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--rule-faint);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-3);
+  line-height: 1.5;
+  max-width: 760px;
+}
+
+/* ==========================================================================
+   PYRAMID
+   ========================================================================== */
+.pyramid-container {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+}
+
+.pyramid-container svg {
+  width: 100%;
+  max-width: 800px;
+  height: auto;
+  display: block;
+}
+
+/* ==========================================================================
+   PHASE CARDS (3 phases journey)
+   ========================================================================== */
+.phase-journey {
+  margin-top: 40px;
+}
+
+.phase-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.phase-card {
+  border: 0.5px solid var(--rule);
+  padding: 32px 28px 28px;
+  background: var(--white);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.phase-card + .phase-card {
+  margin-left: -0.5px;
+}
+
+.phase-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--khaki);
+  margin-bottom: 16px;
+}
+
+.phase-title {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink-1);
+  margin-bottom: 8px;
+}
+
+.phase-price {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: -0.03em;
+  color: var(--ink-1);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.phase-price-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  margin-bottom: 24px;
+}
+
+.phase-desc {
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 0.5px solid var(--rule-faint);
+}
+
+.phase-includes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.phase-includes li {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  padding-left: 20px;
+  position: relative;
+}
+
+.phase-includes li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  background: var(--ink-1);
+}
+
+.phase-includes-section {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--khaki);
+  padding-left: 0 !important;
+  margin-top: 14px;
+  margin-bottom: 2px;
+}
+
+.phase-includes-section::before { display: none !important; }
+.phase-includes-section:first-child { margin-top: 0; }
+
+/* Bundle bar */
+.bundle-bar {
+  border: 2px solid var(--red);
+  background: var(--white);
+  padding: 20px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: -1px;
+}
+
+.bundle-label {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink-1);
+  letter-spacing: -0.01em;
+}
+
+.bundle-label span {
+  color: var(--red);
+}
+
+.bundle-price {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 32px;
+  letter-spacing: -0.03em;
+  color: var(--red);
+  line-height: 1;
+}
+
+.bundle-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: right;
+  letter-spacing: 0.04em;
+}
+
+/* Phase 2 card — full width */
+.phase-card--full {
+  grid-column: 1 / -1;
+  margin-top: 40px;
+  border: 0.5px solid var(--rule);
+  padding: 32px 28px 28px;
+  background: var(--soft-paper);
+}
+
+/* ==========================================================================
+   SESSIONS LIST
+   ========================================================================== */
+.sessions {
+  margin-top: 24px;
+  border-top: 2px solid var(--ink-1);
+}
+
+.session {
+  display: grid;
+  grid-template-columns: 140px 220px 1fr;
+  gap: 32px;
+  padding: 20px 0;
+  border-bottom: 0.5px solid var(--rule);
+  align-items: baseline;
+}
+
+.session-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--khaki);
+  letter-spacing: 0.08em;
+  padding-top: 2px;
+}
+
+.session-title {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 15.5px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+}
+
+.session-body {
+  font-family: var(--serif);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   SPRINT TIERS
+   ========================================================================== */
+.tier-cards {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr 1fr;
+  gap: 0;
+  margin-top: 32px;
+  align-items: stretch;
+}
+
+.tier-card {
+  background: var(--white);
+  border: 0.5px solid var(--rule);
+  padding: 28px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.tier-card + .tier-card { margin-left: -0.5px; }
+
+.tier-card--mid {
+  background: var(--soft-paper);
+  border: 2px solid var(--ink-1);
+  margin: -12px 0 0 0;
+  padding: 32px 24px 32px;
+  z-index: 2;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+}
+
+.tier-flag {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--red);
+  color: var(--white);
+  padding: 5px 14px;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tier-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 14px;
+}
+
+.tier-card--mid .tier-name { color: var(--ink-1); }
+
+.tier-price {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 36px;
+  letter-spacing: -0.03em;
+  color: var(--ink-1);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.tier-card--mid .tier-price {
+  font-size: 42px;
+}
+
+.tier-price-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+  margin-bottom: 24px;
+}
+
+.tier-tagline {
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+  border-bottom: 0.5px solid var(--rule);
+  min-height: 4em;
+}
+
+.tier-card--mid .tier-tagline {
+  color: var(--ink-1);
+}
+
+.tier-includes {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tier-includes li {
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  padding-left: 20px;
+  position: relative;
+}
+
+.tier-includes li.in::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  background: var(--ink-1);
+}
+
+.tier-includes li.out {
+  color: var(--ink-4);
+}
+
+.tier-includes li.out::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 8px;
+  height: 1px;
+  background: var(--ink-4);
+}
+
+.tier-includes--section {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--khaki);
+  padding-left: 0;
+  margin-top: 12px;
+  margin-bottom: 2px;
+}
+
+.tier-includes--section::before { display: none !important; }
+.tier-includes--section:first-child { margin-top: 0; }
+
+/* ==========================================================================
+   TIMELINE
+   ========================================================================== */
+.timeline {
+  margin-top: 40px;
+}
+
+.timeline-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+  padding-top: 56px;
+  padding-bottom: 16px;
+}
+
+.timeline-rail::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--ink-1);
+  z-index: 0;
+}
+
+.timeline-phase {
+  position: absolute;
+  top: 16px;
+  height: 16px;
+  z-index: 1;
+}
+
+.timeline-phase--p1 {
+  left: 0;
+  width: calc(40% - 3px);
+  background: var(--ink-1);
+}
+
+.timeline-phase--bridge {
+  left: 40%;
+  width: calc(20% - 3px);
+  background: var(--khaki);
+}
+
+.timeline-phase--p2 {
+  left: 60%;
+  width: calc(40% - 3px);
+  background: var(--ink-1);
+}
+
+.timeline-week {
+  position: relative;
+  z-index: 2;
+  padding-top: 24px;
+  text-align: left;
+}
+
+.timeline-week::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--ink-1);
+}
+
+.timeline-week--active::before {
+  background: var(--ink-1);
+}
+
+.timeline-week--bridge::before {
+  border-color: var(--khaki);
+  background: var(--khaki);
+}
+
+.timeline-week-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.timeline-week-title {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-1);
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.timeline-week-detail {
+  font-family: var(--serif);
+  font-size: 11px;
+  color: var(--ink-3);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.timeline-legend {
+  display: flex;
+  gap: 28px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--rule-faint);
+  margin-top: 20px;
+}
+
+.timeline-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-3);
+  letter-spacing: 0.02em;
+}
+
+.timeline-legend-swatch {
+  width: 20px;
+  height: 10px;
+  display: inline-block;
+}
+
+.timeline-legend-swatch--p1 { background: var(--ink-1); }
+.timeline-legend-swatch--bridge { background: var(--khaki); }
+
+/* ==========================================================================
+   INVESTMENT SUMMARY
+   ========================================================================== */
+.invest-table {
+  margin-top: 32px;
+  border-top: 2px solid var(--ink-1);
+  width: 100%;
+  max-width: 720px;
+}
+
+.invest-row {
+  display: grid;
+  grid-template-columns: 1fr 160px;
+  gap: 24px;
+  padding: 18px 0;
+  border-bottom: 0.5px solid var(--rule);
+  align-items: baseline;
+}
+
+.invest-row--rec {
+  background: var(--soft-paper);
+  padding: 18px 16px;
+  margin: 0 -16px;
+  border-bottom: 0.5px solid var(--rule);
+}
+
+.invest-row--total {
+  border-bottom: 2px solid var(--ink-1);
+  padding: 20px 0;
+}
+
+.invest-name {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink-1);
+  letter-spacing: -0.01em;
+}
+
+.invest-name .rec-tag {
+  display: inline-block;
+  background: var(--red);
+  color: var(--white);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+.invest-detail {
+  font-family: var(--serif);
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-top: 4px;
+}
+
+.invest-price {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ink-1);
+  text-align: right;
+  letter-spacing: -0.02em;
+}
+
+.invest-row--total .invest-price {
+  font-size: 26px;
+}
+
+/* ==========================================================================
+   CLOSING
+   ========================================================================== */
+.closing {
+  padding: 88px 0 96px;
+}
+
+.closing-eyebrow {
+  margin-bottom: 32px;
+}
+
+.closing-text {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.35;
+  color: var(--ink-1);
+  max-width: 680px;
+  margin-bottom: 32px;
+}
+
+.closing-text p + p { margin-top: 8px; }
+
+.closing-sig {
+  padding-top: 20px;
+  border-top: 0.5px solid var(--rule);
+  max-width: 680px;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink-3);
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.closing-sig .kicker { color: var(--ink-1); margin-right: 8px; }
+.closing-sig .mono { color: var(--ink-2); }
+
+.page-footer {
+  padding: 28px 0;
+  border-top: 0.5px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width: 900px) {
+  .container { padding: 0 28px; }
+  .section { padding: 56px 0; }
+  .masthead { padding: 40px 0 56px; }
+  .masthead-top { margin-bottom: 40px; }
+
+  .sec-head {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .byline {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .heard-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .phase-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .phase-card + .phase-card { margin-left: 0; margin-top: -0.5px; }
+
+  .bundle-bar {
+    flex-direction: column;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .bundle-note { text-align: center; }
+
+  .session {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 16px 0;
+  }
+
+  .tier-cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .tier-card { margin: 0; }
+  .tier-card--mid { margin: 0; order: -1; }
+  .tier-card + .tier-card { margin-left: 0; }
+  .tier-flag { position: static; transform: none; display: inline-block; margin-bottom: 16px; }
+
+  .timeline-rail {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding-top: 0;
+  }
+
+  .timeline-rail::before { display: none; }
+  .timeline-phase { display: none; }
+  .timeline-week { padding-left: 28px; }
+  .timeline-week::before { top: 4px; left: 0; }
+
+  .invest-table { max-width: 100%; }
+}
+
+@media (max-width: 540px) {
+  .display { font-size: 36px; }
+  .headline { font-size: 24px; }
+  .byline { grid-template-columns: 1fr; }
+  .tier-price { font-size: 30px; }
+  .tier-card--mid .tier-price { font-size: 36px; }
+  .phase-price { font-size: 30px; }
+  .bundle-price { font-size: 26px; }
+}
+
+/* ==========================================================================
+   PRINT
+   ========================================================================== */
+@media print {
+  body { font-size: 11pt; }
+  .section { padding: 32px 0; break-inside: avoid; }
+  .surface--khaki, .surface--soft, .tier-card--mid {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== MASTHEAD ==================== -->
+<section class="surface surface--khaki">
+  <div class="container masthead">
+    <div class="masthead-top">
+      <span class="masthead-wordmark">DK &middot; Consulting</span>
+      <div class="masthead-meta">Vol. 02 &nbsp;&middot;&nbsp; 05.12.2026 &nbsp;&middot;&nbsp; Prepared for Conquest Flamebar</div>
+    </div>
+
+    <div class="eyebrow masthead-eyebrow">Conquest AI Enablement</div>
+
+    <h1 class="display masthead-title">Three phases.<br>One team.</h1>
+
+    <p class="masthead-dek">A phased AI enablement program to move Conquest from individual experimentation to company-wide fluency.</p>
+
+    <div class="byline">
+      <div class="byline-col">
+        <span class="kicker">Prepared for</span>
+        <div class="name">Cindy Stahl</div>
+        <div class="detail">VP Information Technology &amp; Controller</div>
+      </div>
+      <div class="byline-col">
+        <span class="kicker">Prepared by</span>
+        <div class="name">Danoosh Kapadia</div>
+        <div class="detail">AI Strategist &amp; Educator</div>
+      </div>
+      <div class="byline-col">
+        <span class="kicker">Filed</span>
+        <div class="name mono">05.12.2026</div>
+        <div class="detail">Revisable within scope</div>
+      </div>
+      <div class="byline-col">
+        <span class="kicker">Reading time</span>
+        <div class="name">5 minutes</div>
+        <div class="detail">Walk-through 8&ndash;10</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 01 — WHAT I HEARD ==================== -->
+<section class="surface surface--white section">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-head-meta">
+        <span class="eyebrow">Section 01</span>
+        <span class="mono">The brief</span>
+      </div>
+      <div class="sec-head-body">
+        <h2 class="headline">What I heard from you.</h2>
+        <p class="lede">From our April and May conversations, here&rsquo;s what you&rsquo;re aiming at. The program is built around these.</p>
+      </div>
+    </div>
+
+    <div class="heard-grid">
+      <div class="heard-item">
+        <span class="heard-num">01</span>
+        <span class="heard-text">You want to be enabled first so you can support the team adoption.</span>
+      </div>
+      <div class="heard-item">
+        <span class="heard-num">02</span>
+        <span class="heard-text">Institutional knowledge is walking out the door, and AI might be the fastest way to capture it.</span>
+      </div>
+      <div class="heard-item">
+        <span class="heard-num">03</span>
+        <span class="heard-text">The team is at different levels and that&rsquo;s okay, but you need a plan that meets each person where they are and moves them forward together.</span>
+      </div>
+      <div class="heard-item">
+        <span class="heard-num">04</span>
+        <span class="heard-text">AI is everywhere. You want practical business outcomes, not training for the sake of training.</span>
+      </div>
+      <div class="heard-item">
+        <span class="heard-num">05</span>
+        <span class="heard-text">Whatever you invest needs to show a return. Not a theory of return. An actual, visible difference in how the team works.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 02 — WHERE YOU ARE TODAY ==================== -->
+<section class="surface surface--soft section">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-head-meta">
+        <span class="eyebrow">Section 02</span>
+        <span class="mono">Where you are</span>
+      </div>
+      <div class="sec-head-body">
+        <h2 class="headline">People don&rsquo;t adopt AI all at once. They move through it.</h2>
+        <p class="lede">Here&rsquo;s where your team sits today, based on what you shared. The program is designed to move each person forward from where they actually are.</p>
+      </div>
+    </div>
+
+    <div class="curve-container">
+      <svg viewBox="0 0 960 480" xmlns="http://www.w3.org/2000/svg">
+        <!-- Background zones -->
+        <rect x="0" y="340" width="960" height="140" fill="#EAEAEA" opacity="0.5"/>
+        <rect x="0" y="200" width="960" height="140" fill="#ECE3D7" opacity="0.4"/>
+        <rect x="0" y="60" width="960" height="140" fill="#F5F3EE" opacity="0.5"/>
+
+        <!-- Zone labels -->
+        <text x="900" y="420" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#000" text-anchor="end" letter-spacing="-0.5">HEAR IT.</text>
+        <text x="900" y="440" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" fill="#9A9A9A" text-anchor="end" letter-spacing="1">Communicating</text>
+        <text x="900" y="280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#000" text-anchor="end" letter-spacing="-0.5">BELIEVE IT.</text>
+        <text x="900" y="300" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" fill="#9A9A9A" text-anchor="end" letter-spacing="1">Learning</text>
+        <text x="900" y="140" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#000" text-anchor="end" letter-spacing="-0.5">LIVE IT.</text>
+        <text x="900" y="160" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11" fill="#9A9A9A" text-anchor="end" letter-spacing="1">Embedded Experience</text>
+
+        <!-- Zone dividers -->
+        <line x1="0" y1="340" x2="960" y2="340" stroke="#000" stroke-opacity="0.12" stroke-width="0.5"/>
+        <line x1="0" y1="200" x2="960" y2="200" stroke="#000" stroke-opacity="0.12" stroke-width="0.5"/>
+
+        <!-- Axes -->
+        <text x="24" y="52" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" fill="#9A9A9A" letter-spacing="1" font-weight="700">DEGREE OF SUPPORT</text>
+        <line x1="40" y1="60" x2="40" y2="460" stroke="#000" stroke-width="1.5"/>
+        <line x1="40" y1="460" x2="920" y2="460" stroke="#000" stroke-width="1.5"/>
+        <text x="910" y="475" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" fill="#9A9A9A" letter-spacing="1" font-weight="700" text-anchor="end">TIME</text>
+
+        <!-- The curve -->
+        <path d="M 60,430 C 140,420 200,400 280,370 C 360,340 400,310 460,270 C 520,230 560,200 620,170 C 680,140 720,115 780,95 C 820,82 850,76 880,73" fill="none" stroke="#000" stroke-width="2.5"/>
+
+        <!-- Curve dots -->
+        <circle cx="120" cy="425" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="220" cy="395" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="320" cy="355" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="420" cy="295" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="500" cy="255" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="580" cy="210" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="680" cy="145" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="780" cy="95" r="5" fill="#fff" stroke="#000" stroke-width="1.5"/>
+        <circle cx="870" cy="74" r="5" fill="#000" stroke="#000" stroke-width="1.5"/>
+
+        <!-- Stage labels on curve -->
+        <text x="110" y="448" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" font-style="italic">Awareness</text>
+        <text x="200" y="418" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" font-style="italic">Understanding</text>
+        <text x="300" y="378" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" font-style="italic">Accepting</text>
+        <text x="400" y="318" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" font-style="italic">Applying</text>
+        <text x="480" y="278" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" font-style="italic">Internalizing</text>
+        <text x="560" y="233" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" font-style="italic">Integrating</text>
+        <text x="650" y="168" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" font-style="italic">New Normal</text>
+
+        <!-- "Where training dies" callout -->
+        <line x1="280" y1="370" x2="280" y2="465" stroke="#CC0000" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="288" y="475" font-family="'Libre Baskerville', Georgia, serif" font-size="11" fill="#CC0000" font-style="italic" font-weight="700">Where training dies.</text>
+
+        <!-- Person sticky notes -->
+        <!-- The Estimator — Awareness -->
+        <rect x="140" y="388" width="68" height="30" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="174" y="400" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">The</text>
+        <text x="174" y="411" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">Estimator</text>
+
+        <!-- Chuck — Understanding -->
+        <rect x="248" y="345" width="64" height="30" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="280" y="357" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">Chuck</text>
+        <text x="280" y="368" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" fill="#6B6B6B" text-anchor="middle">(VP of Ops)</text>
+
+        <!-- Gary — just starting -->
+        <rect x="350" y="382" width="64" height="30" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="382" y="394" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">Gary</text>
+        <text x="382" y="405" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" fill="#6B6B6B" text-anchor="middle">(Manuf Eng)</text>
+
+        <!-- Andrew — just starting -->
+        <rect x="430" y="382" width="64" height="30" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="462" y="394" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">Andrew</text>
+        <text x="462" y="405" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" fill="#6B6B6B" text-anchor="middle">(CAD Designer)</text>
+
+        <!-- Angela — Accepting -->
+        <rect x="345" y="300" width="72" height="30" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="381" y="312" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">Angela</text>
+        <text x="381" y="323" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" fill="#6B6B6B" text-anchor="middle">(Biz Dev Mgr)</text>
+
+        <!-- Cindy — Applying -->
+        <rect x="455" y="240" width="56" height="24" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="483" y="256" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" font-weight="700" fill="#000" text-anchor="middle">Cindy</text>
+
+        <!-- Luke — Integrating -->
+        <rect x="560" y="182" width="64" height="30" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="592" y="194" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">Luke</text>
+        <text x="592" y="205" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" fill="#6B6B6B" text-anchor="middle">(CRO)</text>
+
+        <!-- John — Integrating -->
+        <rect x="630" y="135" width="64" height="30" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="662" y="147" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">John</text>
+        <text x="662" y="158" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" fill="#6B6B6B" text-anchor="middle">(VP Eng)</text>
+
+        <!-- Jim — Live It -->
+        <rect x="840" y="50" width="56" height="30" rx="1" fill="#FFF9C4" stroke="#E0D68A" stroke-width="0.5"/>
+        <text x="868" y="62" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="8.5" font-weight="700" fill="#000" text-anchor="middle">Jim</text>
+        <text x="868" y="73" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="7.5" fill="#6B6B6B" text-anchor="middle">(CEO)</text>
+
+        <!-- Annotation -->
+        <text x="60" y="378" font-family="'Libre Baskerville', Georgia, serif" font-size="9.5" fill="#6B6B6B" font-style="italic">They&rsquo;ve heard AI</text>
+        <text x="60" y="392" font-family="'Libre Baskerville', Georgia, serif" font-size="9.5" fill="#6B6B6B" font-style="italic">is happening.</text>
+
+        <text x="60" y="248" font-family="'Libre Baskerville', Georgia, serif" font-size="9.5" fill="#6B6B6B" font-style="italic">They&rsquo;re tinkering.</text>
+        <text x="60" y="262" font-family="'Libre Baskerville', Georgia, serif" font-size="9.5" fill="#6B6B6B" font-style="italic">Starting to see the value.</text>
+
+        <text x="60" y="118" font-family="'Libre Baskerville', Georgia, serif" font-size="9.5" fill="#6B6B6B" font-style="italic">AI is in the flow</text>
+        <text x="60" y="132" font-family="'Libre Baskerville', Georgia, serif" font-size="9.5" fill="#6B6B6B" font-style="italic">of their work.</text>
+      </svg>
+    </div>
+
+    <p class="curve-caption">Most companies invest between Hear It and Believe It, then stop. The value only shows up at Live It. The gap between Believing and Living is where 90% of training budgets get wasted.</p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 03 — THE JOURNEY (PYRAMID) ==================== -->
+<section class="surface surface--white section--tight">
+  <div class="container" style="padding-top: 40px; padding-bottom: 40px;">
+    <div class="sec-head">
+      <div class="sec-head-meta">
+        <span class="eyebrow">Section 03</span>
+        <span class="mono">The journey</span>
+      </div>
+      <div class="sec-head-body">
+        <h2 class="headline">You build up, not down.</h2>
+        <p class="lede">Most companies try to start at the top. It doesn&rsquo;t work. You build the base first.</p>
+      </div>
+    </div>
+
+    <div class="pyramid-container">
+      <svg viewBox="0 0 800 380" xmlns="http://www.w3.org/2000/svg">
+        <!-- Pyramid layers -->
+        <!-- Transform -->
+        <polygon points="400,30 520,140 280,140" fill="#CC0000" opacity="0.12" stroke="#CC0000" stroke-width="1.5"/>
+        <text x="400" y="80" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#000" text-anchor="middle" letter-spacing="1">TRANSFORM</text>
+        <text x="400" y="98" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" text-anchor="middle" font-style="italic">Core Process Innovation</text>
+        <text x="400" y="115" font-family="'Libre Baskerville', Georgia, serif" font-size="9" fill="#9A9A9A" text-anchor="middle">High risk. Few opportunities.</text>
+
+        <!-- Accelerate -->
+        <polygon points="280,145 520,145 590,250 210,250" fill="#C5AA88" opacity="0.2" stroke="#C5AA88" stroke-width="1.5"/>
+        <text x="400" y="185" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#000" text-anchor="middle" letter-spacing="1">ACCELERATE</text>
+        <text x="400" y="203" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" text-anchor="middle" font-style="italic">Workflow Automation</text>
+        <text x="400" y="222" font-family="'Libre Baskerville', Georgia, serif" font-size="9" fill="#9A9A9A" text-anchor="middle">Medium risk. Many opportunities.</text>
+
+        <!-- Optimize -->
+        <polygon points="210,255 590,255 660,360 140,360" fill="#000" opacity="0.06" stroke="#000" stroke-width="1.5"/>
+        <text x="400" y="295" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#000" text-anchor="middle" letter-spacing="1">OPTIMIZE</text>
+        <text x="400" y="313" font-family="'Libre Baskerville', Georgia, serif" font-size="10" fill="#6B6B6B" text-anchor="middle" font-style="italic">Workforce Augmentation</text>
+        <text x="400" y="332" font-family="'Libre Baskerville', Georgia, serif" font-size="9" fill="#9A9A9A" text-anchor="middle">Low risk. Most opportunities.</text>
+
+        <!-- Annotations -->
+        <text x="130" y="100" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" fill="#6B6B6B" text-anchor="end">AutoCAD &rarr; Excel &rarr; M1</text>
+        <text x="130" y="112" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" fill="#6B6B6B" text-anchor="end">redesign</text>
+        <line x1="135" y1="105" x2="270" y2="105" stroke="#6B6B6B" stroke-width="0.5" stroke-dasharray="3,3"/>
+
+        <text x="130" y="210" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" fill="#6B6B6B" text-anchor="end">Team-level workflow</text>
+        <text x="130" y="222" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" fill="#6B6B6B" text-anchor="end">improvements</text>
+        <line x1="135" y1="215" x2="200" y2="215" stroke="#6B6B6B" stroke-width="0.5" stroke-dasharray="3,3"/>
+
+        <text x="130" y="310" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" fill="#6B6B6B" text-anchor="end">Every individual using</text>
+        <text x="130" y="322" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9" fill="#6B6B6B" text-anchor="end">AI effectively</text>
+        <line x1="135" y1="315" x2="200" y2="315" stroke="#6B6B6B" stroke-width="0.5" stroke-dasharray="3,3"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 04 — THE RECOMMENDED PATH ==================== -->
+<section class="surface surface--white section">
+  <div class="container container--wide">
+    <div class="sec-head">
+      <div class="sec-head-meta">
+        <span class="eyebrow">Section 04</span>
+        <span class="mono">The recommended path</span>
+      </div>
+      <div class="sec-head-body">
+        <h2 class="headline">Three phases. Each one builds on the last.</h2>
+        <p class="lede">Phase 1 gets Cindy and the leadership team ready. Phase 2 takes it to the broader team. Each phase delivers on its own.</p>
+      </div>
+    </div>
+
+    <!-- Phase 1A + 1B side by side -->
+    <div class="phase-journey">
+      <div class="phase-cards">
+        <!-- Phase 1A -->
+        <article class="phase-card">
+          <div class="phase-label">Phase 1A</div>
+          <div class="phase-title">Cindy 1:1 Coaching</div>
+          <div class="phase-price">$5,000</div>
+          <div class="phase-price-note">5&ndash;6 sessions &nbsp;&middot;&nbsp; 75&ndash;90 min each</div>
+          <p class="phase-desc">Working on your actual Conquest work. Not exercises. Whatever&rsquo;s on your desk that week becomes the material.</p>
+
+          <div class="sessions" style="margin-top: 0;">
+            <div class="session" style="grid-template-columns: 110px 1fr; gap: 20px;">
+              <div class="session-num">Session 01</div>
+              <div>
+                <div class="session-title">Mindsets &amp; AI Settings</div>
+                <div class="session-body">How AI actually works, what to trust, what not to. Setting up your Claude and ChatGPT environments so they respond the way you think.</div>
+              </div>
+            </div>
+            <div class="session" style="grid-template-columns: 110px 1fr; gap: 20px;">
+              <div class="session-num">Session 02</div>
+              <div>
+                <div class="session-title">Prompting &amp; Great Outputs</div>
+                <div class="session-body">From asking questions to briefing a colleague. Model selection, context-setting, and getting reliable results on real Conquest tasks.</div>
+              </div>
+            </div>
+            <div class="session" style="grid-template-columns: 110px 1fr; gap: 20px;">
+              <div class="session-num">Session 03</div>
+              <div>
+                <div class="session-title">Data, Decisions &amp; Analysis</div>
+                <div class="session-body">AI as a CPA thinking partner. Forecasting models, variance analysis, purchase order review. Built specifically for how you work.</div>
+              </div>
+            </div>
+            <div class="session" style="grid-template-columns: 110px 1fr; gap: 20px;">
+              <div class="session-num">Session 04</div>
+              <div>
+                <div class="session-title">Institutional Knowledge Capture</div>
+                <div class="session-body">Building a repeatable process for getting decades of expertise into a format the next generation can actually use.</div>
+              </div>
+            </div>
+            <div class="session" style="grid-template-columns: 110px 1fr; gap: 20px;">
+              <div class="session-num">Session 05</div>
+              <div>
+                <div class="session-title">Teaching Others &amp; the Rollout</div>
+                <div class="session-body">Designing your internal AI rollout plan. Practicing facilitation. You walk out ready to lead the first team session yourself.</div>
+              </div>
+            </div>
+            <div class="session" style="grid-template-columns: 110px 1fr; gap: 20px; border-bottom: none;">
+              <div class="session-num" style="color: var(--ink-4);">Session 06</div>
+              <div>
+                <div class="session-title" style="color: var(--ink-3);">Flex Session</div>
+                <div class="session-body" style="color: var(--ink-4);">Governance review, continued practice, or deeper work on whatever emerged during sessions 1&ndash;5. Used if needed.</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Phase 1B -->
+        <article class="phase-card">
+          <div class="phase-label">Phase 1B</div>
+          <div class="phase-title">Leadership Alignment Session</div>
+          <div class="phase-price">$5,000</div>
+          <div class="phase-price-note">Half-day facilitated session &nbsp;&middot;&nbsp; virtual</div>
+          <p class="phase-desc">Designed from coaching insights, not off the shelf. What turns Cindy&rsquo;s learning into a company-wide initiative.</p>
+
+          <ul class="phase-includes">
+            <li class="phase-includes-section">Who&rsquo;s in the room</li>
+            <li>Jim, Luke, John, Chuck, Angela, Cindy</li>
+            <li>Pioneers and positional influencers</li>
+
+            <li class="phase-includes-section">What we cover</li>
+            <li>What AI means at Conquest in 2026</li>
+            <li>Shared baseline and shared vocabulary</li>
+            <li>Where each person sits on the adoption curve</li>
+            <li>Live diagnostic of workflow opportunities</li>
+            <li>How to measure progress, not just activity</li>
+
+            <li class="phase-includes-section">What you walk out with</li>
+            <li>Alignment on the AI adoption path forward</li>
+            <li>Three to five prioritized workflow opportunities for Phase 2</li>
+            <li>A shared language the team can use from that day forward</li>
+
+            <li class="phase-includes-section">Why this matters</li>
+          </ul>
+          <p style="font-family: var(--serif); font-size: 14px; line-height: 1.55; color: var(--ink-2); margin-top: 8px; padding-left: 0;">This session is what makes the difference between &ldquo;Cindy took an AI class&rdquo; and &ldquo;the leadership team is aligned on how we&rsquo;re adopting AI.&rdquo; It gives the team sprint a running start.</p>
+        </article>
+      </div>
+
+      <!-- Bundle bar -->
+      <div class="bundle-bar">
+        <div>
+          <div class="bundle-label"><span>Phase 1 Bundle</span> &nbsp; Coaching + Leadership Session</div>
+          <div class="bundle-note" style="text-align: left; margin-top: 4px;">The coaching gives me the context to design a better leadership session. Better outcome for you, more efficient for me.</div>
+        </div>
+        <div style="text-align: right;">
+          <div class="bundle-price">$8,000</div>
+          <div class="bundle-note">Save $2,000 vs. standalone</div>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <article class="phase-card--full">
+        <div class="phase-label">Phase 2</div>
+        <div class="phase-title" style="font-size: 24px; margin-bottom: 8px;">AI Team Sprint</div>
+        <div class="phase-price">$12,000&ndash;$15,000</div>
+        <div class="phase-price-note">5 sessions &nbsp;&middot;&nbsp; 75 min each &nbsp;&middot;&nbsp; 10&ndash;15 participants</div>
+        <p class="phase-desc" style="max-width: 760px;">The program that moves your broader team from Hear It to Live It. Five weekly sessions, real Conquest work, a between-session rhythm that makes the skills stick. Designed based on what we learn in Phase 1.</p>
+
+        <!-- Sprint tier cards -->
+        <div class="tier-cards">
+          <article class="tier-card">
+            <div class="tier-name">Program only</div>
+            <div class="tier-price">$12,000</div>
+            <div class="tier-price-note">Core curriculum</div>
+            <p class="tier-tagline">The program as I run it. Same curriculum, same quality. Conquest handles the workspace setup internally.</p>
+            <ul class="tier-includes">
+              <li class="tier-includes--section">The program</li>
+              <li class="in">5 sessions, Cindy as team lead</li>
+              <li class="in">Recordings &amp; session recaps</li>
+              <li class="tier-includes--section">Conquest fit</li>
+              <li class="out">Conquest sets up workspace internally</li>
+              <li class="out">Standard curriculum, no tailoring</li>
+              <li class="tier-includes--section">Measurement</li>
+              <li class="out">No formal assessment</li>
+              <li class="out">No capability report</li>
+            </ul>
+          </article>
+
+          <article class="tier-card tier-card--mid">
+            <div class="tier-flag">Recommended</div>
+            <div class="tier-name">Built for Conquest</div>
+            <div class="tier-price">$13,500</div>
+            <div class="tier-price-note">Discovery + context personalization</div>
+            <p class="tier-tagline">Two weeks of discovery before kickoff. A Conquest context file. Sessions anchored in your actual workflows and terminology.</p>
+            <ul class="tier-includes">
+              <li class="tier-includes--section">The program</li>
+              <li class="in">5 sessions, Cindy as team lead</li>
+              <li class="in">Recordings &amp; session recaps</li>
+              <li class="tier-includes--section">Conquest fit</li>
+              <li class="in">Guided tech setup of AI workspaces</li>
+              <li class="in">Discovery + Conquest context file + tailored sessions</li>
+              <li class="tier-includes--section">Measurement</li>
+              <li class="in">Sponsor kickoff call (30 min)</li>
+              <li class="out">No mid or final measurement</li>
+            </ul>
+          </article>
+
+          <article class="tier-card">
+            <div class="tier-name">Full executive</div>
+            <div class="tier-price">$15,000</div>
+            <div class="tier-price-note">Visible before &amp; after</div>
+            <p class="tier-tagline">Everything in the recommended tier, plus governance review, full capability assessment, and executive readout.</p>
+            <ul class="tier-includes">
+              <li class="tier-includes--section">The program</li>
+              <li class="in">5 sessions, Cindy as team lead</li>
+              <li class="in">Recordings &amp; session recaps</li>
+              <li class="tier-includes--section">Conquest fit</li>
+              <li class="in">Guided tech setup of AI workspaces</li>
+              <li class="in">Discovery + Conquest context file + tailored sessions</li>
+              <li class="tier-includes--section">Measurement</li>
+              <li class="in">Full sponsor rhythm: kickoff, mid-point, readout</li>
+              <li class="in">Pre / mid / post capability assessment &amp; report</li>
+            </ul>
+          </article>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 05 — TIMELINE ==================== -->
+<section class="surface surface--khaki section">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-head-meta">
+        <span class="eyebrow">Section 05</span>
+        <span class="mono">Timeline</span>
+      </div>
+      <div class="sec-head-body">
+        <h2 class="headline">How this unfolds.</h2>
+        <p class="lede">Coaching starts late May. The leadership session and sprint discovery overlap in June. The team sprint kicks off in July.</p>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-rail">
+        <div class="timeline-phase timeline-phase--p1"></div>
+        <div class="timeline-phase timeline-phase--bridge"></div>
+        <div class="timeline-phase timeline-phase--p2"></div>
+
+        <div class="timeline-week timeline-week--active">
+          <div class="timeline-week-num">Wk of May 26</div>
+          <div class="timeline-week-title">Coaching Session 1</div>
+          <div class="timeline-week-detail">Mindsets &amp; settings</div>
+        </div>
+        <div class="timeline-week timeline-week--active">
+          <div class="timeline-week-num">Wk of Jun 9</div>
+          <div class="timeline-week-title">Coaching Sessions 2&ndash;3</div>
+          <div class="timeline-week-detail">Prompting, data &amp; analysis</div>
+        </div>
+        <div class="timeline-week timeline-week--active">
+          <div class="timeline-week-num">Wk of Jun 16</div>
+          <div class="timeline-week-title">Coaching Sessions 4&ndash;5</div>
+          <div class="timeline-week-detail">Knowledge capture, rollout</div>
+        </div>
+        <div class="timeline-week timeline-week--bridge">
+          <div class="timeline-week-num">Wk of Jun 23</div>
+          <div class="timeline-week-title">Leadership Half-Day</div>
+          <div class="timeline-week-detail">Exec alignment session</div>
+        </div>
+        <div class="timeline-week timeline-week--bridge">
+          <div class="timeline-week-num">Late Jun</div>
+          <div class="timeline-week-title">Sprint Discovery</div>
+          <div class="timeline-week-detail">Interviews + tech setup</div>
+        </div>
+        <div class="timeline-week timeline-week--active">
+          <div class="timeline-week-num">Wk of Jul 7</div>
+          <div class="timeline-week-title">Sprint Kickoff</div>
+          <div class="timeline-week-detail">Session 1: Mindsets (2 hr)</div>
+        </div>
+        <div class="timeline-week timeline-week--active">
+          <div class="timeline-week-num">Jul&ndash;Aug</div>
+          <div class="timeline-week-title">Sprint Sessions 2&ndash;5</div>
+          <div class="timeline-week-detail">Weekly, 75 min each</div>
+        </div>
+        <div class="timeline-week">
+          <div class="timeline-week-num">August</div>
+          <div class="timeline-week-title">Post-Sprint</div>
+          <div class="timeline-week-detail">Summary + readout</div>
+        </div>
+        <div class="timeline-week" style="visibility: hidden;">
+          <div class="timeline-week-num">&nbsp;</div>
+        </div>
+        <div class="timeline-week" style="visibility: hidden;">
+          <div class="timeline-week-num">&nbsp;</div>
+        </div>
+      </div>
+
+      <div class="timeline-legend">
+        <div class="timeline-legend-item">
+          <span class="timeline-legend-swatch timeline-legend-swatch--p1"></span>
+          Phase 1 &amp; Phase 2 sessions
+        </div>
+        <div class="timeline-legend-item">
+          <span class="timeline-legend-swatch timeline-legend-swatch--bridge"></span>
+          Leadership alignment + sprint prep
+        </div>
+      </div>
+    </div>
+
+    <p style="font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--ink-3); margin-top: 24px; max-width: 680px;">Note: My June is filling up with other client engagements. Locking the coaching start and leadership session date in the next week or two ensures we hold the timeline above.</p>
+  </div>
+</section>
+
+<!-- ==================== SECTION 06 — INVESTMENT SUMMARY ==================== -->
+<section class="surface surface--white section">
+  <div class="container">
+    <div class="sec-head">
+      <div class="sec-head-meta">
+        <span class="eyebrow">Section 06</span>
+        <span class="mono">Investment</span>
+      </div>
+      <div class="sec-head-body">
+        <h2 class="headline">Investment summary.</h2>
+        <p class="lede">Three ways to start. Each one delivers on its own. Each one makes the next more effective.</p>
+      </div>
+    </div>
+
+    <div class="invest-table">
+      <div class="invest-row">
+        <div>
+          <div class="invest-name">Phase 1A: Cindy 1:1 Coaching</div>
+          <div class="invest-detail">5&ndash;6 sessions over 6&ndash;8 weeks</div>
+        </div>
+        <div class="invest-price">$5,000</div>
+      </div>
+      <div class="invest-row invest-row--rec">
+        <div>
+          <div class="invest-name">Phase 1 Bundle <span class="rec-tag">Recommended</span></div>
+          <div class="invest-detail">Coaching + Leadership Half-Day</div>
+        </div>
+        <div class="invest-price">$8,000</div>
+      </div>
+      <div class="invest-row">
+        <div>
+          <div class="invest-name">Phase 2: AI Team Sprint</div>
+          <div class="invest-detail">5 sessions, 10&ndash;15 participants, 5&ndash;7 weeks</div>
+        </div>
+        <div class="invest-price">$12&ndash;15K</div>
+      </div>
+      <div class="invest-row invest-row--total">
+        <div>
+          <div class="invest-name">Full Program</div>
+          <div class="invest-detail">Phase 1 Bundle + Phase 2</div>
+        </div>
+        <div class="invest-price">$20&ndash;23K</div>
+      </div>
+    </div>
+
+    <p style="font-family: var(--serif); font-style: italic; font-size: 14px; color: var(--ink-3); margin-top: 28px; max-width: 680px;">Payment terms, scheduling, and engagement details are handled in a separate statement of work once we align on scope.</p>
+  </div>
+</section>
+
+<!-- ==================== CLOSING ==================== -->
+<section class="surface surface--khaki">
+  <div class="container closing">
+    <span class="eyebrow closing-eyebrow">A final note</span>
+
+    <div class="closing-text">
+      <p>You already know what this technology can do for one person.</p>
+      <p>This is how you scale it to the team.</p>
+      <p><em>I&rsquo;m looking forward to getting started.</em></p>
+    </div>
+
+    <div class="closing-sig">
+      <span><span class="kicker">Contact</span> <span class="mono">hello@danooshkapadia.com</span></span>
+      <span><span class="kicker">Site</span> <span class="mono">danooshkapadia.com</span></span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="surface surface--white">
+  <div class="container page-footer">
+    Danoosh Kapadia Consulting &nbsp;&middot;&nbsp; Prepared for Conquest Flamebar &nbsp;&middot;&nbsp; May 2026
+  </div>
+</footer>
+
+</body>
+</html>
